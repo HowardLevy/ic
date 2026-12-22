@@ -170,6 +170,8 @@ td input.text{width:8.5rem}
 .empty{color:var(--muted);padding:20px 0}
 .edit-note{background:var(--sage-soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:16px;color:var(--ink-2)}
 td select{max-width:11rem}
+.rmbtn{font:inherit;font-size:1rem;line-height:1;width:28px;height:28px;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.rmbtn:hover{border-color:var(--warn);color:var(--warn)}
 
 /* Join */
 .join-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:clamp(24px,4vw,48px);align-items:start}
@@ -433,14 +435,14 @@ window.IC_CONFIG = {
 <script>
 (function(){
 "use strict";
-var BLDG = {lodge:"Main Lodge", brooks:"Brooks Cabin", bell:"Bell Cabin", campus:"Across all three"};
+var BLDG = {lodge:"Main Lodge", brooks:"Brooks Cottage", bell:"Bell Cottage", campus:"Across all three"};
 var BLDG_ORDER = ["lodge","brooks","bell","campus"];
 
 function O(id,bldg,name,amount,count,naming,rec,desc,visible){
   return {id:id,bldg:bldg,name:name,amount:amount,count:count,naming:naming,rec:rec,desc:desc||"",visible:visible!==false};
 }
 var DEFAULT_PLAN = {
-  goal:1000000, years:3, contactEmail:"",
+  goal:1000000, years:3, contactEmail:"", rev:2,
   levels:[
     {id:"cornerstone",society:"Cornerstone",amount:150000,gifts:1},
     {id:"keystone",society:"Keystone",amount:75000,gifts:2},
@@ -457,24 +459,21 @@ var DEFAULT_PLAN = {
     O("lodge-dining","lodge","Dining Room",50000,1,true,"Room name and entry plaque"),
     O("lodge-kitchen","lodge","Kitchen",50000,1,true,"Room name and entry plaque"),
     O("lodge-meeting","lodge","Meeting Room",50000,1,true,"Room name and entry plaque"),
-    O("lodge-porch","lodge","Covered Porch",50000,1,true,"Name and plaque on the porch"),
-    O("lodge-library","lodge","Library",25000,1,true,"Room name and plaque"),
-    O("lodge-sunporch","lodge","Sun Porch",25000,1,true,"Name and plaque on the porch"),
+    O("lodge-porch","lodge","Covered Porch",25000,1,true,"Name and plaque on the porch"),
+    O("lodge-library","lodge","Library",50000,1,true,"Room name and plaque"),
     O("lodge-hearth","lodge","Hearth",25000,1,true,"Plaque at the hearth","",false),
     O("lodge-entry","lodge","Accessible Entry",25000,1,true,"Plaque at the entry","",false),
     O("lodge-rooms","lodge","Guest Room",10000,33,true,"Door plaque"),
     O("lodge-baths","lodge","Renovated Bathroom",10000,7,true,"Discreet plaque"),
-    O("lodge-stairs","lodge","Stairway",10000,1,true,"Plaque at the landing"),
     O("lodge-store","lodge","Camp Store",10000,1,true,"Store signage"),
-    O("brooks","brooks","Brooks Cabin",75000,1,true,"Building name and exterior signage","Naming of the Brooks renewal"),
+    O("brooks","brooks","Brooks Cottage",75000,1,true,"Building name and exterior signage","Naming of the Brooks renewal"),
     O("brooks-meeting","brooks","Meeting Room",25000,1,true,"Room name and plaque"),
     O("brooks-porch","brooks","Covered Porch",25000,1,true,"Name and plaque on the porch"),
     O("brooks-deck","brooks","Deck",25000,1,true,"Plaque on the deck"),
     O("brooks-entry","brooks","Accessible Entry",25000,1,true,"Plaque at the entry","",false),
     O("brooks-rooms","brooks","Guest Room",10000,14,true,"Door plaque"),
     O("brooks-baths","brooks","Renovated Bathroom",10000,3,true,"Discreet plaque"),
-    O("brooks-stairs","brooks","Stairway",10000,1,true,"Plaque at the landing"),
-    O("bell","bell","Bell Cabin",75000,1,true,"Building name and exterior signage","Naming of the Bell renewal"),
+    O("bell","bell","Bell Cottage",75000,1,true,"Building name and exterior signage","Naming of the Bell renewal"),
     O("bell-meeting","bell","Meeting Room",25000,1,true,"Room name and plaque"),
     O("bell-deck","bell","Deck",25000,1,true,"Plaque on the deck"),
     O("bell-entry","bell","Accessible Entry",25000,1,true,"Plaque at the entry","",false),
@@ -484,7 +483,7 @@ var DEFAULT_PLAN = {
     O("furnish","campus","Furnish a Guest Room",5000,64,false,"“Furnished by” line on the room’s plaque","Beds, seating and tables"),
     O("meeting-furn","campus","Meeting Room furnishings",5000,3,false,"Plaque in the room"),
     O("library-furn","campus","Library furnishings and shelving",5000,1,false,"Plaque in the room"),
-    O("porch-furn","campus","Porch or deck furnishings",5000,5,false,"Plaque on site"),
+    O("porch-furn","campus","Porch or deck furnishings",5000,4,false,"Plaque on site"),
     O("windows","campus","Windows and doors for one building",5000,3,false,"Donor wall"),
     O("outdoor","campus","Outdoor gathering spot",5000,null,false,"Marker on site","",false),
     O("bed","campus","New bed and mattress",2500,64,false,"Donor wall"),
@@ -492,7 +491,6 @@ var DEFAULT_PLAN = {
     O("lighting","campus","Guest Room lighting and electrical",1000,64,false,"Donor wall"),
     O("finishing","campus","Guest Room finishing touches",500,64,false,"Campaign honor roll","Lighting and mirrors"),
     O("bedding","campus","Fresh bedding and guest comforts",250,null,false,"Campaign honor roll"),
-    O("brick","campus","Engraved brick",250,null,false,"Engraved brick and the honor roll"),
     O("any","campus","A campaign gift of any amount",0,null,false,"Honor roll in print and online; donor wall at $1,000 and up")
   ]
 };
@@ -535,6 +533,7 @@ function normalize(d){
   if (typeof d.goal === "number") p.goal = d.goal;
   if (typeof d.years === "number") p.years = d.years;
   if (typeof d.contactEmail === "string") p.contactEmail = d.contactEmail;
+  p.rev = typeof d.rev === "number" ? d.rev : 0;
   if (Array.isArray(d.levels) && d.levels.length) p.levels = clone(d.levels);
   if (Array.isArray(d.opps) && d.opps.length) p.opps = clone(d.opps);
   return migrate(p);
@@ -542,7 +541,28 @@ function normalize(d){
 var RENAMES = {"Accessible entry":"Accessible Entry", "Guest room":"Guest Room", "Renovated bathroom":"Renovated Bathroom",
   "Furnish a guest room":"Furnish a Guest Room", "Meeting room furnishings":"Meeting Room furnishings",
   "Guest room lighting and electrical":"Guest Room lighting and electrical", "Guest room finishing touches":"Guest Room finishing touches"};
+var PLAN_REV = 2;
+function setLevelAmount(p, o, amt){
+  var l = p.levels.filter(function(x){ return x.amount === amt; })[0] || levelFor(p, amt);
+  o.level = l.id; o.amount = amt;
+}
+// One-time changes to a plan saved before them; once saved at this revision they never run again.
+function upgrade(p){
+  if ((p.rev || 0) < 2){
+    var gone = ["lodge-sunporch", "lodge-stairs", "brooks-stairs", "brick"];
+    p.opps = p.opps.filter(function(o){ return gone.indexOf(o.id) < 0; });
+    p.opps.forEach(function(o){
+      if (o.id === "brooks" && o.name === "Brooks Cabin") o.name = "Brooks Cottage";
+      if (o.id === "bell" && o.name === "Bell Cabin") o.name = "Bell Cottage";
+      if (o.id === "lodge-library") setLevelAmount(p, o, 50000);
+      if (o.id === "lodge-porch") setLevelAmount(p, o, 25000);
+      if (o.id === "porch-furn" && o.count === 5) o.count = 4;
+    });
+  }
+  p.rev = PLAN_REV;
+}
 function migrate(p){
+  upgrade(p);
   p.opps.forEach(function(o){
     if (RENAMES[o.name]) o.name = RENAMES[o.name];
     var l = null;
@@ -720,12 +740,12 @@ function updatePlanComputed(){
 /* ---------- Naming ---------- */
 function renderChips(){
   var box = $("#chips"); box.replaceChildren();
-  [["all","All"],["lodge","Main Lodge"],["brooks","Brooks Cabin"],["bell","Bell Cabin"],["campus","Furnishings and more"]].forEach(function(c){
+  [["all","All"],["lodge","Main Lodge"],["brooks","Brooks Cottage"],["bell","Bell Cottage"],["campus","Furnishings and more"]].forEach(function(c){
     box.append(h("button",{type:"button", class:"chip", "aria-pressed": String(filter === c[0]), onclick:function(){ filter = c[0]; renderChips(); renderNaming(); }}, c[1]));
   });
 }
 function whereLine(o){
-  var bldg = o.bldg !== "campus" && o.name.indexOf("Cabin") < 0 && o.name.indexOf("The ") !== 0 ? BLDG[o.bldg] : "";
+  var bldg = o.bldg !== "campus" && o.name !== BLDG[o.bldg] && o.name.indexOf("The ") !== 0 ? BLDG[o.bldg] : "";
   if (!bldg && !o.desc) return null;
   return h("span",{class:"where"}, " · ", bldg ? h("span",{class:"bldg", text: bldg}) : null, bldg && o.desc ? ". " : null, o.desc || null);
 }
@@ -775,7 +795,7 @@ function renderNaming(){
 }
 function renderNamingEdit(box){
   box.append(h("p",{class:"edit-note"}, cap.canEdit && cap.db
-    ? "Each space takes its price from its gift level, so changing a level’s amount in the plan reprices every space at that level. Change a space’s level, count or visibility here, then save the plan. Hidden spaces stay off the public list and don’t count toward “Spaces listed”; leave “Available” blank for an open-ended item."
+    ? "Each space takes its price from its gift level, so changing a level’s amount in the plan reprices every space at that level. Change a space’s level, count or visibility here, then save the plan. Hidden spaces stay off the public list and don’t count toward “Spaces listed”; leave “Available” blank for an open-ended item. ✕ removes a line entirely; Discard changes brings it back until you save."
     : "Each space takes its price from its gift level. Changes here stay on your screen."));
   var tb = h("tbody");
   draft.opps.slice().sort(function(a,b){ return (BLDG_ORDER.indexOf(a.bldg) - BLDG_ORDER.indexOf(b.bldg)) || (price(b) - price(a)); }).forEach(function(o){
@@ -802,14 +822,21 @@ function renderNamingEdit(box){
     vis.addEventListener("change", function(){ o.visible = vis.checked; namingChanged(); });
     var rec = h("input",{type:"text", class:"text", "aria-label":"Recognition"}); rec.value = o.rec;
     rec.addEventListener("input", function(){ o.rec = rec.value; namingChanged(); });
+    var rm = h("button",{type:"button", class:"rmbtn", title:"Remove this line", "aria-label":"Remove " + (o.name || "this line"), onclick:function(){
+      var n = claimedCount(o.id);
+      if (n && !confirm(o.name + " has " + n + (n === 1 ? " pledge" : " pledges") + ". Remove it from the list anyway? The pledges stay in the Pledges list.")) return;
+      draft.opps = draft.opps.filter(function(x){ return x !== o; });
+      namingChanged(); renderNaming();
+      toast("Removed " + (o.name || "the line") + ". Save the plan to keep the change.");
+    }}, "✕");
     tb.append(h("tr",{"data-oid":o.id},
-      h("td",{class:"l"}, nm), h("td",{class:"l"}, sel),
+      h("td",{class:"l"}, rm), h("td",{class:"l"}, nm), h("td",{class:"l"}, sel),
       h("td",{class:"l"}, lvSel), h("td",null, giftCell),
       h("td",null, cnt), h("td",{"data-k":"claimed", text: String(claimedCount(o.id))}),
       h("td",{class:"l"}, rec), h("td",null, vis)));
   });
   box.append(h("div",{class:"table-wrap"}, h("table",null,
-    h("thead",null, h("tr",null, h("th",null,"Opportunity"), h("th",{class:"l"},"Building"), h("th",{class:"l"},"Gift level"), h("th",null,"Gift"), h("th",null,"Available"), h("th",null,"Pledged"), h("th",{class:"l"},"Recognition"), h("th",null,"Show to donors"))),
+    h("thead",null, h("tr",null, h("th",{class:"l"}, h("span",{class:"sr", text:"Remove"})), h("th",null,"Opportunity"), h("th",{class:"l"},"Building"), h("th",{class:"l"},"Gift level"), h("th",null,"Gift"), h("th",null,"Available"), h("th",null,"Pledged"), h("th",{class:"l"},"Recognition"), h("th",null,"Show to donors"))),
     tb)));
   box.append(h("p",{style:"margin-top:14px"}, h("button",{type:"button", class:"btn ghost small", onclick:function(){
     var no = O("opp-" + rid(), filter === "all" ? "campus" : filter, "New opportunity", 10000, 1, filter !== "campus" && filter !== "all", "Plaque", "", false);
@@ -1178,6 +1205,9 @@ async function ensureDocs(){
   var p = FS.doc("plan/settings"), c = FS.doc("public/claims");
   var ps = await p.get();
   if (!ps.exists){ var body = clone(plan); body.updatedAt = Date.now(); await p.set(body); }
+  else if (((ps.data() || {}).rev || 0) < PLAN_REV){
+    var up = normalize(ps.data()); up.updatedAt = Date.now(); await p.set(up);
+  }
   var cs = await c.get();
   if (!cs.exists) await c.set({ids:[], items:[]});
 }
